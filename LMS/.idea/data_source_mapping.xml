@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DataSourcePerFileMappings">
+    <file url="file://$PROJECT_DIR$/Query.sql" value="0a109741-eb9f-49b1-af8e-c458f8561ea1" />
+    <file url="file://$PROJECT_DIR$/src/com/repository/AuthRepository.java" value="0a109741-eb9f-49b1-af8e-c458f8561ea1" />
+  </component>
+</project>
