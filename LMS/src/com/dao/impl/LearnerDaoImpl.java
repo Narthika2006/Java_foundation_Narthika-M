@@ -18,7 +18,9 @@ public class LearnerDaoImpl implements LearnerDAO {
     @Override
     public Map<String, List<CourseDto>> viewCoursesByInstructorV1() {
         List<CourseDto> listCourses = adminRepository.getCourseInfo();
-        return listCourses.stream().collect(Collectors.groupingBy(CourseDto::InstructorName));
+        return listCourses
+                .stream()
+                .collect(Collectors.groupingBy(CourseDto::InstructorName));
 
     }
 

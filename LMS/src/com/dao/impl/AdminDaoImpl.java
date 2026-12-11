@@ -6,6 +6,7 @@ import com.dto.InstructorDto;
 import com.dto.LearnerDto;
 import com.repository.AdminRepository;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
 
@@ -62,14 +63,15 @@ public class AdminDaoImpl implements AdminDAO {
 
         switch(input){
             case 1 ->{
-                IO.println("----------All Courses sorted by fee in AScending order");
+                IO.println("----------All Courses sorted by fee in Ascending order");
                 return list.stream()
                         .sorted((CourseDto c1,CourseDto c2) -> (int)(c1.fee() - c2.fee())).toList();
             }
 
             case 2 ->{
                 return list.stream()
-                        .sorted((CourseDto c1 , CourseDto c2) -> (int)(c2.fee() - c1.fee())).toList();
+                        //.sorted((CourseDto c1 , CourseDto c2) -> (int)(c2.fee() - c1.fee())).toList();
+                        .sorted(Comparator.comparing(CourseDto::courseId)).toList();
             }
 
             case 3 ->{
