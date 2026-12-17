@@ -90,7 +90,7 @@ public class AuthController {
 
                     while (true) {
 
-                        adminController.displayMenu();
+                        adminController.process();
 
                         System.out.println("Enter your choice:");
 
@@ -133,6 +133,11 @@ public class AuthController {
                             case 6 ->{
                                 List<CourseDto> list = adminController.getCoursesInfoWithSorting();
                                 list.forEach(System.out :: println);
+                            }
+                            case 7 ->{
+                                IO.println("Enter Learner ID to be Deleted :");
+                                int learnerId = sc.nextInt();
+                                adminController.deleteLearner(learnerId);
                             }
                             default -> {
                                 IO.println("Invalid Input, try again");

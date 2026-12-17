@@ -2,7 +2,8 @@ package com.utility.multithread;
 
 public class SynchronizedDemo {
     static long count =0;
-    static synchronized void increment(){
+
+    static synchronized void increment() {
 
         count++;
     }

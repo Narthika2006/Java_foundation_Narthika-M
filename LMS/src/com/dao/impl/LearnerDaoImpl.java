@@ -2,12 +2,12 @@ package com.dao.impl;
 
 import com.dao.LearnerDAO;
 import com.dto.CourseDto;
+import com.dto.CourseInstructorStatDto;
 import com.dto.LearnerCourseDto;
 import com.repository.AdminRepository;
 import com.repository.LearnerRepository;
 
 import java.sql.SQLException;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -25,6 +25,13 @@ public class LearnerDaoImpl implements LearnerDAO {
     }
 
     @Override
+    public List<CourseInstructorStatDto> viewCoursesByInstructorV2() {
+
+
+        return learnerRepository.viewCoursesByInstructorV2();
+    }
+
+    @Override
     public Map<String, List<LearnerCourseDto>> viewEnrolledCourses() {
         try {
             List<LearnerCourseDto> listEnrolledCourses = learnerRepository.getEnrolledCourses();
@@ -35,4 +42,22 @@ public class LearnerDaoImpl implements LearnerDAO {
         }
 
     }
+
+    @Override
+    public int getIdByName(String name) {
+        return learnerRepository.getIdByName(name);
+    }
+
+
+    @Override
+    public void enrollcourses(int learnerId, int courseId, double amount, String coupon) {
+
+        learnerRepository.enrollcourses(learnerId,courseId,amount,coupon);
+    }
+
+    @Override
+    public void updateLearner(int id ,String u_name,double u_amount) throws SQLException {
+        learnerRepository.updateLearner(id,u_name,u_amount);
+    }
+
 }

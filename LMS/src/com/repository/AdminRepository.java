@@ -15,7 +15,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AdminRepository {
+    LearnerRepository learnerRepository = new LearnerRepository();
      public List<CourseDto> getCourseInfo(){
+
          List<CourseDto> list = new ArrayList<>();
          try(Connection con =DBConnection.dbConnect()){
              String sql = """ 
@@ -119,6 +121,27 @@ public class AdminRepository {
     }
 
 
+    public void deleteLearner(int learnerId) {
+
+         if(!learnerRepository.isLearnerExists(learnerId)){
+             IO.println("Learner Not Exists");
+             return;
+         }
+        String sql = "delete from learner where id = ?";
+
+        try(Connection con = DBConnection.dbConnect()){
+            PreparedStatement pst = con.prepareStatement(sql);
+            pst.setInt(1,learnerId);
+            int rows = pst.executeUpdate();
+
+
+                IO.println("Learner Deleted Successfully");
+
+        }catch (SQLException e){
+            e.printStackTrace();
+            IO.println("Learner not deleted check learner already exists");
+        }
+    }
 }
 
 

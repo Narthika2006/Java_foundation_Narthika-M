@@ -91,4 +91,9 @@ public class AdminDaoImpl implements AdminDAO {
 
 
     }
+
+    @Override
+    public void deleteLearner(int learnerId) {
+        adminRepository.deleteLearner(learnerId);
+    }
 }

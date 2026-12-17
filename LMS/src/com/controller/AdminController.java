@@ -12,7 +12,7 @@ import java.util.Scanner;
 public class AdminController {
     Scanner sc=new Scanner(System.in);
     AdminDAO adminDAO=new AdminDaoImpl();
-    public void displayMenu(){
+    public void process(){
         IO.println("----------ADMIN----------");
         IO.println("1 to onboard instructor"); //-- u guys do it
         IO.println("2 to view course info");
@@ -20,7 +20,9 @@ public class AdminController {
         IO.println("4 to view instructor info");
         IO.println("5 get Course Info By Department");
         IO.println("6 To view course info with sorting options");
+        IO.println("7 Delete Learner");
         IO.println("0 Exit");
+
     }
 
 
@@ -46,5 +48,10 @@ public class AdminController {
     public List<CourseDto> getCoursesInfoWithSorting() {
 
         return adminDAO.getCoursesInfoWithSorting();
+    }
+
+
+    public void deleteLearner(int learnerId) {
+        adminDAO.deleteLearner(learnerId);
     }
 }
