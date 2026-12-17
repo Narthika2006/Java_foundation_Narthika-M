@@ -8,7 +8,8 @@ import com.dto.InstructorDetailsDto;
 
 public interface AuthDao {
     Role login(String userName, String password) throws InvalidCredentialsException;
-    void signup(Learner learner) ;
+
+    void signup(Learner learner);
 
 
     InstructorDetailsDto instructorSignUp(Instructor instructor);

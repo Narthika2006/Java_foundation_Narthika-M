@@ -16,31 +16,30 @@ public class AuthDaoImpl implements AuthDao {
     @Override
     public Role login(String userName, String password) throws InvalidCredentialsException {
 
-               Role role = authRepository.login(userName,password);
-               return role;
+        Role role = authRepository.login(userName, password);
+        return role;
 
     }
 
     @Override
-    public void signup(Learner learner)  {
+    public void signup(Learner learner) {
         try {
             authRepository.signUp(learner);
         } catch (SQLException e) {
-           IO.println("Problem in signing up ,contact Admin");
+            IO.println("Problem in signing up ,contact Admin");
         }
 
     }
 
     @Override
     public InstructorDetailsDto instructorSignUp(Instructor instructor) {
-        try{
+        try {
             return authRepository.instructorSignUp(instructor);
         } catch (RuntimeException e) {
             throw new RuntimeException(e);
         }
 
     }
-
 
 
 }

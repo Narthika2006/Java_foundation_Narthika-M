@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 public class LearnerDaoImpl implements LearnerDAO {
     AdminRepository adminRepository = new AdminRepository();
     LearnerRepository learnerRepository = new LearnerRepository();
+
     @Override
     public Map<String, List<CourseDto>> viewCoursesByInstructorV1() {
         List<CourseDto> listCourses = adminRepository.getCourseInfo();
@@ -52,12 +53,12 @@ public class LearnerDaoImpl implements LearnerDAO {
     @Override
     public void enrollcourses(int learnerId, int courseId, double amount, String coupon) {
 
-        learnerRepository.enrollcourses(learnerId,courseId,amount,coupon);
+        learnerRepository.enrollcourses(learnerId, courseId, amount, coupon);
     }
 
     @Override
-    public void updateLearner(int id ,String u_name,double u_amount) throws SQLException {
-        learnerRepository.updateLearner(id,u_name,u_amount);
+    public void updateLearner(int id, String u_name, double u_amount) throws SQLException {
+        learnerRepository.updateLearner(id, u_name, u_amount);
     }
 
 }

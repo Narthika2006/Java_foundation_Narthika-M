@@ -101,5 +101,7 @@ end $$
 
 delete from learner where id = 1;
 
+select i.id as instructor_id,i.name as instructor_name,c.name as course_name,c.fee as Course_fee
+from instructor i  join course c on i.id = c.instructor_id;
 
 

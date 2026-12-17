@@ -37,17 +37,17 @@ public class AuthRepository {
         }
     }
 
-    public void signUp(Learner learner) throws SQLException{
+    public void signUp(Learner learner) throws SQLException {
         Connection con = DBConnection.dbConnect();
-        try{
+        try {
             con.setAutoCommit(false);
 
             String sql = "insert into user(username,password,role,is_active) values(?,?,?,?)";
-            PreparedStatement pst = con.prepareStatement(sql,PreparedStatement.RETURN_GENERATED_KEYS);
-            pst.setString(1,learner.getUser().getUsername());
-            pst.setString(2,learner.getUser().getPassword());
-            pst.setString(3,learner.getUser().getRole().toString());
-            pst.setBoolean(4,learner.getUser().isActive());
+            PreparedStatement pst = con.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS);
+            pst.setString(1, learner.getUser().getUsername());
+            pst.setString(2, learner.getUser().getPassword());
+            pst.setString(3, learner.getUser().getRole().toString());
+            pst.setBoolean(4, learner.getUser().isActive());
             pst.executeUpdate();
 
             ResultSet res = pst.getGeneratedKeys(); // here res is -1
@@ -56,22 +56,22 @@ public class AuthRepository {
 
 
             sql = "insert into contact(primary_contact,main_email) values(?,?)";
-           pst = con.prepareStatement(sql,PreparedStatement.RETURN_GENERATED_KEYS);
-           pst.setString(1,learner.getContact().getPrimaryContact());
-           pst.setString(2,learner.getContact().getPrimaryEmail());
-           pst.executeUpdate();
-           res = pst.getGeneratedKeys();
-           res.next();
-           long contactId = res.getInt(1);
+            pst = con.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS);
+            pst.setString(1, learner.getContact().getPrimaryContact());
+            pst.setString(2, learner.getContact().getPrimaryEmail());
+            pst.executeUpdate();
+            res = pst.getGeneratedKeys();
+            res.next();
+            long contactId = res.getInt(1);
 
-           sql = "insert into learner(name,contact_id,user_id) values(?,?,?)";
-           pst = con.prepareStatement(sql);
-           pst.setString(1,learner.getName());
-           pst.setLong(2,contactId);
-           pst.setLong(3,userId);
+            sql = "insert into learner(name,contact_id,user_id) values(?,?,?)";
+            pst = con.prepareStatement(sql);
+            pst.setString(1, learner.getName());
+            pst.setLong(2, contactId);
+            pst.setLong(3, userId);
 
-           pst.executeUpdate();
-           con.commit();
+            pst.executeUpdate();
+            con.commit();
 
         } catch (SQLException e) {
             con.rollback();
@@ -93,9 +93,7 @@ public class AuthRepository {
             // STEP 1: Insert into user
             String sql = "INSERT INTO user(username,password,role,is_active) VALUES(?,?,?,?)";
 
-            PreparedStatement pst = con.prepareStatement(
-                    sql, Statement.RETURN_GENERATED_KEYS
-            );
+            PreparedStatement pst = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
 
             pst.setString(1, instructor.getUser().getUsername());
             pst.setString(2, instructor.getUser().getPassword());
@@ -117,9 +115,7 @@ public class AuthRepository {
             // STEP 2: Insert into contact
             sql = "INSERT INTO contact(primary_contact,main_email) VALUES(?,?)";
 
-            pst = con.prepareStatement(
-                    sql, Statement.RETURN_GENERATED_KEYS
-            );
+            pst = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
 
             pst.setString(1, instructor.getContact().getPrimaryContact());
             pst.setString(2, instructor.getContact().getPrimaryEmail());
@@ -199,8 +195,7 @@ public class AuthRepository {
 
         String sql = "{CALL get_instructor(?)}";
 
-        try (Connection con = DBConnection.dbConnect();
-             CallableStatement cst = con.prepareCall(sql)) {
+        try (Connection con = DBConnection.dbConnect(); CallableStatement cst = con.prepareCall(sql)) {
 
             cst.setLong(1, instructorId);
 
@@ -208,14 +203,7 @@ public class AuthRepository {
 
                 if (rs.next()) {
 
-                    return new InstructorDetailsDto(
-                            rs.getInt("instructor_id"),
-                            rs.getString("instructor_name"),
-                            rs.getDouble("salary"),
-                            rs.getString("username"),
-                            rs.getString("password"),
-                            rs.getString("department")
-                    );
+                    return new InstructorDetailsDto(rs.getInt("instructor_id"), rs.getString("instructor_name"), rs.getDouble("salary"), rs.getString("username"), rs.getString("password"), rs.getString("department"));
                 }
             }
 
@@ -225,7 +213,6 @@ public class AuthRepository {
 
         return null;
     }
-
 
 
 }
