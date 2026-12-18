@@ -37,9 +37,9 @@ public class InstructorController {
                         List<InstructorCourseDto> list = instructorDAO.instructorCourseDetails(id);
                         list.forEach(System.out::println);
                     }catch(SQLException e){
-                        e.printStackTrace();
+                        IO.println("Instructor not exists");
+                        //e.printStackTrace();
                     }
-                    break;
 
                 }
 
@@ -61,7 +61,7 @@ public class InstructorController {
                                 instructorDAO.updateEmail(id,u_email);
                             }catch(SQLException e){
                                 IO.println("Email cannot be updated");
-                                e.printStackTrace();
+
                             }
 
                         }

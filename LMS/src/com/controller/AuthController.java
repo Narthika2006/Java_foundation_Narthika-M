@@ -101,16 +101,16 @@ public class AuthController {
         String password = sc.next();
 
         try {
-            Role role = authDao.login(username, password);
+            Role role = authDao.login(username, password); //login returns enum Role from that we can identify the different users
 
             System.out.println("Welcome " + role);
 
             switch (role) {
-                case LEARNER -> learnerController.process();
+                case LEARNER -> learnerController.process();//shows the learner dashboard
 
-                case INSTRUCTOR -> instructorController.process();
+                case INSTRUCTOR -> instructorController.process();//shows the instructor dashboard
 
-                case ADMIN -> adminController.process();
+                case ADMIN -> adminController.process(); // shows admin dashboard
             }
 
         } catch (InvalidCredentialsException e) {

@@ -12,4 +12,5 @@ public interface InstructorDAO {
     void updateEmail(int id,String u_email) throws SQLException;
 
     void updateContact(int id,String u_contact) throws SQLException;
+
 }

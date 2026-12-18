@@ -23,32 +23,34 @@ public class AdminDaoImpl implements AdminDAO {
 
     @Override
     public List<LearnerDto> getLearnerInfo() {
+
         return adminRepository.getLearnerInfo();
     }
 
     @Override
     public List<InstructorDto> getInstructorInfo() {
+
         return adminRepository.getInstructorInfo();
     }
-
+    //To display courses in each department
     @Override
     public List<CourseDto> getCourseInfoByDepartment() {
         List<CourseDto> list = adminRepository.getCourseInfo();
 
-        List<String> listofdep = list.stream().map(c -> c.departmentName()).distinct().toList();
+        List<String> listofdep = list.stream().map(c -> c.departmentName()).distinct().toList();//store the department names in seperate list
 
         int count = 1;
         for (String dep : listofdep) {
-            IO.println("Press " + count++ + " for " + dep);
+            IO.println("Press " + count++ + " for " + dep); //displaying options to the user
         }
-        int input = sc.nextInt();
+        int input = sc.nextInt();//users chooses the particular department
         if (input < 1 || input > listofdep.size()) {
             IO.println("Invalid dept ..");
-            return List.of();
+            return List.of();//it returns empty list
         }
         List<CourseDto> filterdList =
                 list.stream().filter(dto -> dto.departmentName().equalsIgnoreCase(listofdep.get(input - 1)))
-                        .toList();
+                        .toList(); //filtering the courseDto records using department names
 
         return filterdList;
     }

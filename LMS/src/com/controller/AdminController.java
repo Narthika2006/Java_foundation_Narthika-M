@@ -1,8 +1,10 @@
 package com.controller;
 
 import com.dao.AdminDAO;
+import com.dao.AuthDao;
 import com.dao.InstructorDAO;
 import com.dao.impl.AdminDaoImpl;
+import com.dao.impl.AuthDaoImpl;
 import com.dao.impl.InstructorDaoImpl;
 import com.dto.CourseDto;
 import com.dto.InstructorDetailsDto;
@@ -18,10 +20,11 @@ public class AdminController {
 
     Scanner sc = new Scanner(System.in);
     AdminDAO adminDAO = new AdminDaoImpl();
+    AuthController authController=new AuthController();
 
     public void process() throws SQLException {
 
-        while (true) {
+        while (true) {  // ADMIN MENU
 
             System.out.println("----------ADMIN----------");
             System.out.println("1 to onboard instructor");
@@ -44,21 +47,32 @@ public class AdminController {
 
             switch (input) {
 
-                case 1 -> {
-                    // Instructor onboarding logic will be handled here
+                case 1 -> {  // instructor signup by admin because admin has the access to onboard instructor
+                    IO.println("Onboarding Instructor");
+                authController.instructorSignup();
                 }
 
-                case 2 -> adminDAO.getCourseInfo().forEach(System.out::println);
+                case 2 -> { //Displaying course info
+                    adminDAO.getCourseInfo().forEach(System.out::println);
+                }
 
-                case 3 -> adminDAO.getLearnerInfo().forEach(System.out::println);
+                case 3 -> { // Displaying learner info
+                    adminDAO.getLearnerInfo().forEach(System.out::println);
+                }
 
-                case 4 -> adminDAO.getInstructorInfo().forEach(System.out::println);
+                case 4 -> { //displaying instructor info
+                    adminDAO.getInstructorInfo().forEach(System.out::println);
+                }
 
-                case 5 -> adminDAO.getCourseInfoByDepartment().forEach(System.out::println);
+                case 5 -> { //displays courses under each department
+                    adminDAO.getCourseInfoByDepartment().forEach(System.out::println);
+                }
 
-                case 6 -> adminDAO.getCoursesInfoWithSorting().forEach(System.out::println);
+                case 6 -> { //sorting courses
+                    adminDAO.getCoursesInfoWithSorting().forEach(System.out::println);
+                }
 
-                case 7 -> {
+                case 7 -> { //deleting learner
                     System.out.println("Enter Learner ID to be Deleted:");
                     int learnerId = sc.nextInt();
                     adminDAO.deleteLearner(learnerId);

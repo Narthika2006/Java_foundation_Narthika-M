@@ -6,6 +6,9 @@ import com.dao.impl.LearnerDaoImpl;
 import com.dto.CourseDto;
 import com.dto.CourseInstructorStatDto;
 import com.dto.LearnerCourseDto;
+import com.exception.InvalidCourseIdException;
+import com.exception.InvalidEnrollmentException;
+import com.exception.InvalidLearnerIdException;
 
 import java.sql.SQLException;
 import java.util.*;
@@ -32,13 +35,13 @@ public class LearnerController {
             try {
                 switch (input) {
 
-                    case 1 -> {
+                    case 1 -> { //to see all the enrolled courses by that user
                         IO.println("Enter Learner Id:");
                         int learnerId = sc.nextInt();
 
                         if (!learnerDAO.isLearnerExists(learnerId)) {
-                            IO.println("Learner does not exist");
-                            break;
+                            throw new InvalidLearnerIdException("Learner not Exists");
+
                         }
 
                         Map<String, List<LearnerCourseDto>> map =
@@ -71,7 +74,16 @@ public class LearnerController {
                         if (coupon.equalsIgnoreCase("nil")) {
                             coupon = null;
                         }
+                        if (!learnerDAO.isLearnerExists(learnerId)) {
+                            throw new InvalidLearnerIdException("Learner not Exists");
 
+                        }
+                        if(!learnerDAO.isCourseExists(courseId)){
+                            throw new InvalidCourseIdException("Course Not Exists");
+                        }
+                       if(learnerDAO.isAlreadyEnrolled(learnerId,courseId)){
+                           throw new InvalidEnrollmentException("Learner Already enrolled in this course");
+                       }
                         learnerDAO.enrollcourses(learnerId, courseId, amount, coupon);
                     }
 
@@ -98,8 +110,8 @@ public class LearnerController {
                         int learnerId = sc.nextInt();
 
                         if (!learnerDAO.isLearnerExists(learnerId)) {
-                            IO.println("Learner does not exist");
-                            break;
+                            throw new InvalidLearnerIdException("Learner not exists");
+
                         }
 
                         IO.println("Enter the learner name to be updated:");
@@ -119,6 +131,13 @@ public class LearnerController {
 
             } catch (SQLException e) {
                 IO.println("Error : " + e.getMessage());
+            }
+            catch (InvalidEnrollmentException e){
+                IO.println(e.getMessage());
+            }catch (InvalidLearnerIdException e){
+                IO.println(e.getMessage());
+            }catch (InvalidCourseIdException e){
+                IO.println(e.getMessage());
             }
         }
     }
