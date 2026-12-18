@@ -6,6 +6,7 @@ import com.dto.InstructorDto;
 import com.dto.LearnerDto;
 import com.repository.AdminRepository;
 
+import java.sql.SQLException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
@@ -94,7 +95,7 @@ public class AdminDaoImpl implements AdminDAO {
     }
 
     @Override
-    public void deleteLearner(int learnerId) {
+    public void deleteLearner(int learnerId) throws SQLException {
         adminRepository.deleteLearner(learnerId);
     }
 }

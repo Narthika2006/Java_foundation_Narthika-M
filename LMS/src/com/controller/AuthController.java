@@ -11,6 +11,7 @@ import com.entity.User;
 import com.enums.Role;
 import com.exception.InvalidCredentialsException;
 
+import java.sql.SQLException;
 import java.util.Scanner;
 
 public class AuthController {
@@ -114,6 +115,8 @@ public class AuthController {
 
         } catch (InvalidCredentialsException e) {
             IO.println("Invalid Credentials");
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
         }
     }
 }

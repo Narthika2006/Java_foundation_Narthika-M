@@ -4,6 +4,7 @@ import com.dto.CourseDto;
 import com.dto.InstructorDto;
 import com.dto.LearnerDto;
 
+import java.sql.SQLException;
 import java.util.List;
 
 public interface AdminDAO {
@@ -18,5 +19,5 @@ public interface AdminDAO {
 
     List<CourseDto> getCoursesInfoWithSorting();
 
-    void deleteLearner(int learnerId);
+    void deleteLearner(int learnerId) throws SQLException;
 }

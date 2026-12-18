@@ -19,7 +19,7 @@ public class DBConnection {
           con=DriverManager.getConnection("jdbc:mysql://localhost:3306/java_foundation",
                   "root",
                   "Sanjusamson@11");
-           IO.println("Connection Established");
+
            return con;
       }catch(SQLException e){
           IO.println("Connection Issue :" + e.getMessage());

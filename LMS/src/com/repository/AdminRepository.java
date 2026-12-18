@@ -104,7 +104,7 @@ public class AdminRepository {
     }
 
 
-    public void deleteLearner(int learnerId) {
+    public void deleteLearner(int learnerId) throws SQLException {
 
         if (!learnerRepository.isLearnerExists(learnerId)) {
             IO.println("Learner Not Exists");

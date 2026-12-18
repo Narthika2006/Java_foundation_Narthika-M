@@ -1,3 +1,4 @@
+
 package com.repository;
 
 import com.dto.CourseInstructorStatDto;
@@ -12,31 +13,71 @@ import java.util.Map;
 
 public class LearnerRepository {
 
-    public int getIdByName(String name) {
+
+
+    // Get Learner ID using User ID
+    public int getLearnerIdByUserId(int userId) throws SQLException {
+        String sql = "select id from learner where user_id = ?";
+
+        try (Connection con = DBConnection.dbConnect()) {
+            PreparedStatement pst = con.prepareStatement(sql);
+            pst.setInt(1, userId);
+            ResultSet rst = pst.executeQuery();
+
+            if (rst.next()) {
+                return rst.getInt("id");
+            }
+
+            throw new SQLException("Learner does not exist");
+        }
+    }
+
+    // Get ID By Name
+    public int getIdByName(String name) throws SQLException {
         String sql = "select id from learner where name = ?";
+
         try (Connection con = DBConnection.dbConnect()) {
             PreparedStatement pst = con.prepareStatement(sql);
             pst.setString(1, name);
             ResultSet rst = pst.executeQuery();
-            while (rst.next()) {
-                return rst.getInt(1);
-            }
-            return 0;
 
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+            if (rst.next()) {
+                int id = rst.getInt(1);
+
+                if (rst.next()) {
+                    throw new SQLException("Multiple learners found with same name");
+                }
+
+                return id;
+            }
+
+            throw new SQLException("Learner does not exist");
         }
     }
 
-    public List<LearnerCourseDto> getEnrolledCourses() throws SQLException {
+    // View Enrolled Courses
+    public List<LearnerCourseDto> getEnrolledCourses(int learnerId)
+            throws SQLException {
+
+        if (!isLearnerExists(learnerId)) {
+            throw new SQLException("Learner does not exist");
+        }
+
         String sql = """
-                select l.name as learner_name , c.name as enrolled_course,lc.date_of_enroll as enrolled_date 
+                select l.name as learner_name,
+                       c.name as enrolled_course,
+                       lc.date_of_enroll as enrolled_date
                 from learner l
-                     join learner_course lc on l.id = lc.learner_id 
-                      join course c on lc.course_id = c.id;""";
+                join learner_course lc on l.id = lc.learner_id
+                join course c on lc.course_id = c.id
+                where l.id = ?;
+                """;
+
         List<LearnerCourseDto> list = new ArrayList<>();
+
         try (Connection con = DBConnection.dbConnect()) {
             PreparedStatement pst = con.prepareStatement(sql);
+            pst.setInt(1, learnerId);
             ResultSet rst = pst.executeQuery();
 
             while (rst.next()) {
@@ -44,20 +85,27 @@ public class LearnerRepository {
                         rst.getString("learner_name"),
                         rst.getString("enrolled_course"),
                         rst.getTimestamp("enrolled_date").toLocalDateTime()
-
                 );
 
                 list.add(dto);
             }
         }
+
         return list;
     }
 
-    public List<CourseInstructorStatDto> viewCoursesByInstructorV2() {
+    // View Courses By Instructor V2
+    public List<CourseInstructorStatDto> viewCoursesByInstructorV2()
+            throws SQLException {
+
         List<CourseInstructorStatDto> list = new ArrayList<>();
+
         String sql = """
-                select i.name,count(c.id) as "num_of_courses" from course c join instructor i
-                on c.instructor_id = i.id group by i.name ;""";
+                select i.name, count(c.id) as num_of_courses
+                from course c
+                join instructor i on c.instructor_id = i.id
+                group by i.id, i.name;
+                """;
 
         try (Connection con = DBConnection.dbConnect()) {
             PreparedStatement pst = con.prepareStatement(sql);
@@ -71,73 +119,118 @@ public class LearnerRepository {
 
                 list.add(dto);
             }
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
+
         return list;
     }
 
+    // Enroll Courses
+    public void enrollcourses(int learnerId, int courseId,
+                              double amount, String coupon)
+            throws SQLException {
 
-    public void enrollcourses(int learnerId, int courseId, double amount, String coupon) {
+        if (!isLearnerExists(learnerId)) {
+            throw new SQLException("Learner does not exist");
+        }
+
+        if (!isCourseExists(courseId)) {
+            throw new SQLException("Course does not exist");
+        }
+
+        if (isAlreadyEnrolled(learnerId, courseId)) {
+            throw new SQLException("Learner already enrolled in this course");
+        }
+
+        if (amount <= 0) {
+            throw new SQLException("Amount must be greater than zero");
+        }
+
         String sql = "{call enroll_course(?,?,?,?)}";
+
         try (Connection con = DBConnection.dbConnect()) {
             CallableStatement cst = con.prepareCall(sql);
             cst.setInt(1, learnerId);
             cst.setInt(2, courseId);
             cst.setDouble(3, amount);
             cst.setString(4, coupon);
-            cst.executeUpdate();
 
-            System.out.println("The Course Enrollment Successfull");
+            cst.execute();
 
-
-        } catch (SQLException e) {
-
-            e.printStackTrace();
+            System.out.println("The Course Enrollment Successful");
         }
     }
 
+    // Update Learner
+    public void updateLearner(int id, String u_name)
+            throws SQLException {
 
-    public void updateLearner(int id, String u_name, double u_amount) throws SQLException {
-        if (!isLearnerExists(id)) return;
-        String sql1 = "update learner set name = ? where id = ?";
-        String sql2 = "update learner_course set amount_paid = ? , discount = ? * 0.10 where learner_id = ?";
-        Connection con = DBConnection.dbConnect();
-        try {
-            con.setAutoCommit(false);
-            PreparedStatement pst1 = con.prepareStatement(sql1);
-            pst1.setString(1, u_name);
-            pst1.setInt(2, id);
-            int rows = pst1.executeUpdate();
+        if (!isLearnerExists(id)) {
+            throw new SQLException("Learner does not exist");
+        }
+
+        if (u_name == null || u_name.isBlank()) {
+            throw new SQLException("Learner name cannot be empty");
+        }
+
+        String sql = "update learner set name = ? where id = ?";
+
+        try (Connection con = DBConnection.dbConnect()) {
+            PreparedStatement pst = con.prepareStatement(sql);
+            pst.setString(1, u_name.trim());
+            pst.setInt(2, id);
+
+            int rows = pst.executeUpdate();
+
             if (rows < 1) {
-                throw new SQLException("Learner not found");
+                throw new SQLException("Learner details not updated");
             }
-            PreparedStatement pst2 = con.prepareStatement(sql2);
-            pst2.setDouble(1, u_amount);
-            pst2.setDouble(2, u_amount);
-            pst2.setInt(3, id);
-            pst2.executeUpdate();
-            con.commit();
-            IO.println("Records Updated Successfully");
 
-        } catch (SQLException e) {
-            con.rollback();
-            e.printStackTrace();
+            System.out.println("Records Updated Successfully");
         }
-
     }
 
-    public boolean isLearnerExists(int learnerId) {
+    public boolean isLearnerExists(int learnerId) throws SQLException {
         String sql = "select 1 from learner where id = ?";
+
         try (Connection con = DBConnection.dbConnect()) {
             PreparedStatement pst = con.prepareStatement(sql);
             pst.setInt(1, learnerId);
             ResultSet rst = pst.executeQuery();
-            return rst.next();
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return false;
 
+            return rst.next();
+        }
     }
+
+    // Check Course Exists
+    public boolean isCourseExists(int courseId) throws SQLException {
+        String sql = "select 1 from course where id = ?";
+
+        try (Connection con = DBConnection.dbConnect()) {
+            PreparedStatement pst = con.prepareStatement(sql);
+            pst.setInt(1, courseId);
+            ResultSet rst = pst.executeQuery();
+
+            return rst.next();
+        }
+    }
+
+    // Check Already Enrolled
+    public boolean isAlreadyEnrolled(int learnerId, int courseId)
+            throws SQLException {
+
+        String sql = """
+                select 1 from learner_course
+                where learner_id = ? and course_id = ?
+                """;
+
+        try (Connection con = DBConnection.dbConnect()) {
+            PreparedStatement pst = con.prepareStatement(sql);
+            pst.setInt(1, learnerId);
+            pst.setInt(2, courseId);
+            ResultSet rst = pst.executeQuery();
+
+            return rst.next();
+        }
+    }
+
 }

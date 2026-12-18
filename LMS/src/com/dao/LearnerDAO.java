@@ -1,3 +1,4 @@
+
 package com.dao;
 
 import com.dto.CourseDto;
@@ -9,15 +10,24 @@ import java.util.List;
 import java.util.Map;
 
 public interface LearnerDAO {
+
     Map<String, List<CourseDto>> viewCoursesByInstructorV1();
 
-    List<CourseInstructorStatDto> viewCoursesByInstructorV2();
+    List<CourseInstructorStatDto> viewCoursesByInstructorV2() throws SQLException;
 
-    Map<String, List<LearnerCourseDto>> viewEnrolledCourses();
+    Map<String, List<LearnerCourseDto>> viewEnrolledCourses(int learnerId) throws SQLException;
 
-    int getIdByName(String name);
+    int getLearnerIdByUserId(int userId) throws SQLException;
 
-    void enrollcourses(int learnerId, int courseId, double amount, String coupon);
+    int getIdByName(String name) throws SQLException;
 
-    void updateLearner(int id, String u_name, double u_amount) throws SQLException;
+    void enrollcourses(int learnerId, int courseId, double amount, String coupon) throws SQLException;
+
+    void updateLearner(int id, String u_name) throws SQLException;
+
+    boolean isLearnerExists(int learnerId) throws SQLException;
+
+    boolean isCourseExists(int courseId) throws SQLException;
+
+    boolean isAlreadyEnrolled(int learnerId, int courseId) throws SQLException;
 }
